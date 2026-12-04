@@ -98,25 +98,12 @@ if st.sidebar.button("レポートを作成する", type="primary"):
     for idx, (ticker, jp_name) in enumerate(companies.items()):
       status_text.text(f"データ取得中... ({idx + 1}/{total}): {jp_name}")
       stock = yf.Ticker(ticker)
-      info = stock.info
 
-      market_cap = info.get("marketCap")
-      market_cap_oku = (market_cap / 100_000_000) if market_cap else None
-      div_yield = info.get("dividendYield")
-      div_yield_pct = (div_yield * 100) if div_yield else None
-
-      summary_list.append({
-          "証券コード": ticker,
-          "企業名": jp_name,
-          "現在値(円)": custom_round(info.get("currentPrice"), 1),
-          "時価総額(億円)": custom_round(market_cap_oku, 0),
-          "予想PER(倍)": custom_round(info.get("forwardPE"), 2),
-          "PBR(倍)": custom_round(info.get("priceToBook"), 2),
-          "配当利回り(%)": custom_round(div_yield_pct, 2),
-      })
-
+  # 1. 先に株価履歴を取得（クラウド環境でもブロックされにくい）
       hist = stock.history(period=period)
+      latest_close = None
       if not hist.empty:
+        latest_close = hist["Close"].iloc[-1]
         hist.index = hist.index.tz_localize(None)
         hist_clean = hist[["Open", "High", "Low", "Close", "Volume"]].copy()
         hist_clean.columns = ["始値", "高値", "安値", "終値", "出来高"]
@@ -126,6 +113,41 @@ if st.sidebar.button("レポートを作成する", type="primary"):
             lambda x: custom_round(x, 0)
         )
         history_dict[jp_name] = hist_clean
+
+  # 2. 企業詳細情報の取得（失敗しても止まらないよう例外処理）
+      try:
+        info = stock.info or {}
+      except Exception:
+        info = {}
+
+  # 現在値：infoから取れなければ履歴の最新終値を使用
+      current_price = (
+          info.get("currentPrice")
+          or info.get("regularMarketPrice")
+          or latest_close
+      )
+
+  # 時価総額：infoから取れなければfast_infoから取得を試みる
+      market_cap = info.get("marketCap")
+      if not market_cap:
+        try:
+          market_cap = stock.fast_info.get("marketCap")
+        except Exception:
+          market_cap = None
+      market_cap_oku = (market_cap / 100_000_000) if market_cap else None
+
+      div_yield = info.get("dividendYield")
+      div_yield_pct = (div_yield * 100) if div_yield else None
+
+      summary_list.append({
+          "証券コード": ticker,
+          "企業名": jp_name,
+          "現在値(円)": custom_round(current_price, 1),
+          "時価総額(億円)": custom_round(market_cap_oku, 0),
+          "予想PER(倍)": custom_round(info.get("forwardPE"), 2),
+          "PBR(倍)": custom_round(info.get("priceToBook"), 2),
+          "配当利回り(%)": custom_round(div_yield_pct, 2),
+      })
 
       progress_bar.progress((idx + 1) / total)
       time.sleep(0.5)
