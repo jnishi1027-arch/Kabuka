@@ -20,3 +20,12 @@
    ```bash
    git clone [https://github.com/あなたのユーザー名/Kabuka.git](https://github.com/あなたのユーザー名/Kabuka.git)
    cd Kabuka
+
+
+   <img width="1830" height="384" alt="スクリーンショット 2026-12-04 101755" src="https://github.com/user-attachments/assets/c4b7c1d5-6e63-4344-a7d4-269a80dbbb1b" />
+
+   <img width="1536" height="960" alt="スクリーンショット 2026-12-04 101819" src="https://github.com/user-attachments/assets/e107a227-5d61-41c2-a2af-f7e298dd3dc0" />
+
+   <img width="1496" height="676" alt="スクリーンショット 2026-12-04 101853" src="https://github.com/user-attachments/assets/78a0e098-76c5-4b19-a04c-032249a64acd" />
+
+
